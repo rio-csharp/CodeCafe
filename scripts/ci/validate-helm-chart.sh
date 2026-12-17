@@ -47,5 +47,7 @@ render codecafe-prod --values "$chart_dir/values-prod.yaml"
 # so it needs a render of its own: otherwise a broken frontend-configmap template
 # or a bad checksum reference would only surface midway through a real deploy.
 render codecafe --set "frontend.config.apiBaseUrl=https://api.example.test"
+# Single-origin mode changes the frontend Ingress and disables the API Ingress.
+render codecafe --set "singleOrigin=true" --set "frontend.ingress.host=app.example.test"
 
 echo "Helm chart validated."
