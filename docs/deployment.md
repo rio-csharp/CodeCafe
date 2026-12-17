@@ -50,7 +50,13 @@ it from runtime configuration — the deployment mounts a ConfigMap over the ima
 
 The frontend nginx keeps a `/api/` proxy to the fixed Service name `codecafe-api`
 (`api.serviceAliasName`) as a same-origin fallback for an image started without the mounted config;
-deployed environments never exercise it. Server-Sent Events (`POST /api/notebooks/{id}/ai/chat`) go
+deployed environments never exercise it.
+
+`singleOrigin: true` serves everything from one host instead. The chart disables the API Ingress,
+adds `/api`, `/mcp` and `/health` paths to the frontend Ingress, and leaves
+`frontend.config.apiBaseUrl` empty so the SPA calls its own origin. The default two-origin split
+above is still what `scripts/cd/deploy-helm.sh` deploys; the single-origin mode exists for
+single-host installs, for example behind a Cloudflare Tunnel that exposes one hostname. Server-Sent Events (`POST /api/notebooks/{id}/ai/chat`) go
 to the API host directly, and the fallback location sets `proxy_buffering off` anyway — with
 buffering on, the stream would never be flushed.
 

@@ -22,6 +22,17 @@ spec:
     - host: {{ .Values.frontend.ingress.host | quote }}
       http:
         paths:
+          {{- if .Values.singleOrigin }}
+          {{- range $path := list "/api" "/mcp" "/health" }}
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "codecafe.fullname" $ }}-api
+                port:
+                  name: http
+          {{- end }}
+          {{- end }}
           - path: /
             pathType: Prefix
             backend:

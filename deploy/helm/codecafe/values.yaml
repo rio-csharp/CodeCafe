@@ -3,6 +3,13 @@ fullnameOverride: ""
 
 imagePullSecrets: []
 
+# Single-origin mode: one Ingress serves both the SPA and the API from the same
+# host. The Ingress routes /api, /mcp and /health to the API Service and / to the
+# frontend, and frontend.config.apiBaseUrl stays empty so the SPA calls its own
+# origin. The default two-origin split (separate frontend and api hosts) is what
+# scripts/cd/deploy-helm.sh sets up.
+singleOrigin: false
+
 frontend:
   replicaCount: 2
   pdb:
@@ -35,8 +42,9 @@ frontend:
     targetPort: 8080
   config:
     # Browser-facing API origin written to /config.js. Empty means same-origin,
-    # which is only useful with the image's own /api fallback. deploy-helm.sh
-    # always sets it to https://$API_HOST so the SPA calls the API host directly.
+    # which is what singleOrigin mode and the image's own /api fallback use.
+    # deploy-helm.sh always sets it to https://$API_HOST so the SPA calls the API
+    # host directly.
     apiBaseUrl: ""
   probes:
     readiness:
